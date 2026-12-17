@@ -1,159 +1,255 @@
-<!doctype html><html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#211946"><title>Jardim de Maria • Amor Mariano</title>
-<link rel="stylesheet" href="style.css"></head><body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<header><button id="home"><canvas width="13" height="12"></canvas>Amor Mariano</button>
-<nav><button data-page="home" aria-current="page">Jogo</button><button data-page="rosary">Terço</button><button data-page="prayersArea">Orações</button><button data-page="gifts">Surpresas</button></nav>
-<button id="sound" aria-label="Ativar som"></button></header>
-<main>
-<section id="title"><strong>✦ &nbsp; JOÃO &amp; VITÓRIA &nbsp; ✦</strong>
-<h1>Jardim de <span>Maria</span></h1>
-<p>Uma aventura de amor e fé</p>
-<button class="play" id="start"><i></i><span>Jogar agora</span></button>
-<button id="help">Como jogar</button></section>
-<section hidden id="game">
-<div class="hud"><button id="pause" aria-label="Pausar">Ⅱ</button><b id="level"></b><span id="score"></span></div>
-<canvas id="map" width="198" height="198" aria-label="Jardim. Toque no destino ou use as setas."></canvas>
-<div id="tip" role="status"></div>
-<div id="pad"><button data-dir="0">←</button><button data-dir="1">↑</button><button data-dir="2">↓</button><button data-dir="3">→</button></div>
-</section>
-<section hidden class="paper" id="rosary"><h2>Santo Terço</h2>
-<select id="mystery" aria-label="Mistérios"></select><div id="beads"></div>
-<article aria-live="polite"><b id="decade"></b><h3 id="prayer"></h3><p id="words"></p></article>
-<div><button id="prev">Voltar</button> <button id="next">Próxima</button></div><button id="reset">Recomeçar</button></section>
-<section hidden class="paper" id="gifts"><h2>Caixinha de Surpresas</h2>
-<details><summary>Nosso tesouro secreto ♥</summary>
-<img src="nossa_foto.png" alt="Nossa foto especial"><p>Cada segundo ao seu lado é o meu momento favorito. Essa foto me lembra do quão mágico foi o início, e me enche de esperança para o infinito que ainda vamos viver. Te amo!</p></details>
-<div id="surpriseCardsContainer">
-                
-                <div class="surprise-card" data-box-id="triste">
-                    <h4>Quando estiver triste 🥺</h4>
-                    <p>Abra para uma dose de carinho.</p>
-                </div>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#211946" />
+    <title>Jardim de Maria • Amor Mariano</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <header>
+      <button id="home">
+        <canvas width="13" height="12"></canvas>Amor Mariano
+      </button>
+      <nav>
+        <button data-page="home" aria-current="page">Jogo</button
+        ><button data-page="rosary">Terço</button
+        ><button data-page="prayersArea">Orações</button
+        ><button data-page="gifts">Surpresas</button>
+      </nav>
+      <button id="sound" aria-label="Ativar som"></button>
+    </header>
+    <main>
+      <section id="title">
+        <strong>✦ &nbsp; JOÃO &amp; VITÓRIA &nbsp; ✦</strong>
+        <h1>Jardim de <span>Maria</span></h1>
+        <p>Uma aventura de amor e fé</p>
+        <button class="play" id="start"><i></i><span>Jogar agora</span></button>
+        <button id="help">Como jogar</button>
+      </section>
+      <section hidden id="game">
+        <div class="hud">
+          <button id="pause" aria-label="Pausar">Ⅱ</button><b id="level"></b
+          ><span id="score"></span>
+        </div>
+        <canvas
+          id="map"
+          width="198"
+          height="198"
+          aria-label="Jardim. Toque no destino ou use as setas."
+        ></canvas>
+        <div id="tip" role="status"></div>
+        <div id="pad">
+          <button data-dir="0">←</button><button data-dir="1">↑</button
+          ><button data-dir="2">↓</button><button data-dir="3">→</button>
+        </div>
+      </section>
+      <section hidden class="paper" id="rosary">
+        <h2>Santo Terço</h2>
+        <select id="mystery" aria-label="Mistérios"></select>
+        <div id="beads"></div>
+        <article aria-live="polite">
+          <b id="decade"></b>
+          <h3 id="prayer"></h3>
+          <p id="words"></p>
+        </article>
+        <div>
+          <button id="prev">Voltar</button> <button id="next">Próxima</button>
+        </div>
+        <button id="reset">Recomeçar</button>
+      </section>
+      <section hidden class="paper" id="gifts">
+        <h2>Caixinha de Surpresas</h2>
+        <details>
+          <summary>Nosso tesouro secreto ♥</summary>
+          <img src="nossa_foto.png" alt="Nossa foto especial" />
+          <p>
+            Cada segundo ao seu lado é o meu momento favorito. Essa foto me
+            lembra do quão mágico foi o início, e me enche de esperança para o
+            infinito que ainda vamos viver. Te amo!
+          </p>
+        </details>
+        <div id="surpriseCardsContainer">
+          <div class="surprise-card" data-box-id="triste">
+            <h4>Quando estiver triste 🥺</h4>
+            <p>Abra para uma dose de carinho.</p>
+          </div>
 
-                <div class="surprise-card" data-box-id="sorrir">
-                    <h4>Quando quiser sorrir 😂</h4>
-                    <p>Uma coleção de loucuras minhas</p>
-                </div>
-                
-                <div class="surprise-card" data-box-id="historia">
-                    <h4>Uma história bonita 🌙</h4>
-                    <p>Uma historia para uma leitora</p>
-                </div>
+          <div class="surprise-card" data-box-id="sorrir">
+            <h4>Quando quiser sorrir 😂</h4>
+            <p>Uma coleção de loucuras minhas</p>
+          </div>
 
-                <div class="surprise-card" data-box-id="motivar">
-                    <h4>Algo para se motivar 💪</h4>
-                    <p>Quando não tiver tão animada</p>
-                </div>
+          <div class="surprise-card" data-box-id="historia">
+            <h4>Uma história bonita 🌙</h4>
+            <p>Uma história para uma leitora</p>
+          </div>
 
-                <div class="surprise-card" data-box-id="saudade">
-                    <h4>Quando sentir saudade</h4>
-                    <p>Quando tiver com muita vontade de me ver</p>
-                </div>
-                <div class="surprise-card" data-box-id="memoria">
-                    <h4>Memória congelada</h4>
-                    <p>Um momento só nosso</p>
-                </div>
-                <div class="surprise-card" data-box-id="pensamentos">
-                    <h4>Quando pensar demais</h4>
-                    <p>Quando a loucura de pensamentos vier</p>
-                </div>
-                <div class="surprise-card" data-box-id="danca">
-                    <h4>Quando quiser dançar</h4>
-                    <p>O que será que eu preparei aqui em</p>
-                </div>
-                <div class="surprise-card" data-box-id="carinho">
-                    <h4>Quando sentir falta de carinho</h4>
-                    <p>Quando quiser aquele carinho mesmo quando não estiver perto</p>
-                </div>
-                <div class="surprise-card" data-box-id="mim">
-                    <h4>Quando sentir que precisa de mim</h4>
-                    <p>O que será que eu preparei aqui em</p>
-                </div>
-                <div class="surprise-card" data-box-id="fofo">
-                    <h4>Quando quiser algo fofo</h4>
-                    <p>Para derreter seu coração</p>
-                </div>
-                <div class="surprise-card" data-box-id="seu">
-                    <h4>Quando quiser um momento só seu</h4>
-                    <p>Seu momento</p>
-                </div>
-                <div class="surprise-card" data-box-id="raiva">
-                    <h4>Quando estiver com Raiva</h4>
-                    <p>Para desestressar rapidinho.</p>
-                </div>
-                
-                </div>
-            
-            <div id="boxContent" class="hidden-content">
-                </div></section><div id="prayersArea" hidden class="paper">
-            <h3>Juntos em oração</h3>
+          <div class="surprise-card" data-box-id="motivar">
+            <h4>Algo para se motivar 💪</h4>
+            <p>Quando não tiver tão animada</p>
+          </div>
 
-            <div class="tabs-container">
-                <button class="tab-button active" data-tab="prayers-list">Nossas Orações 📖</button>
-                <button class="tab-button" data-tab="roses-counter">Campo de Rosas 🌹</button>
-                <button class="tab-button" data-tab="intentions">Intenções 🕯️</button>
+          <div class="surprise-card" data-box-id="saudade">
+            <h4>Quando sentir saudade</h4>
+            <p>Quando tiver com muita vontade de me ver</p>
+          </div>
+          <div class="surprise-card" data-box-id="memoria">
+            <h4>Memória congelada</h4>
+            <p>Um momento só nosso</p>
+          </div>
+          <div class="surprise-card" data-box-id="pensamentos">
+            <h4>Quando pensar demais</h4>
+            <p>Quando a loucura de pensamentos vier</p>
+          </div>
+          <div class="surprise-card" data-box-id="danca">
+            <h4>Quando quiser dançar</h4>
+            <p>O que será que eu preparei aqui, hein?</p>
+          </div>
+          <div class="surprise-card" data-box-id="carinho">
+            <h4>Quando sentir falta de carinho</h4>
+            <p>Quando quiser aquele carinho mesmo quando não estiver perto</p>
+          </div>
+          <div class="surprise-card" data-box-id="mim">
+            <h4>Quando sentir que precisa de mim</h4>
+            <p>O que será que eu preparei aqui, hein?</p>
+          </div>
+          <div class="surprise-card" data-box-id="fofo">
+            <h4>Quando quiser algo fofo</h4>
+            <p>Para derreter seu coração</p>
+          </div>
+          <div class="surprise-card" data-box-id="seu">
+            <h4>Quando quiser um momento só seu</h4>
+            <p>Seu momento</p>
+          </div>
+          <div class="surprise-card" data-box-id="raiva">
+            <h4>Quando estiver com Raiva</h4>
+            <p>Para desestressar rapidinho.</p>
+          </div>
+        </div>
+
+        <div id="boxContent" class="hidden-content"></div>
+      </section>
+      <div id="prayersArea" hidden class="paper">
+        <h3>Juntos em oração</h3>
+
+        <div class="tabs-container">
+          <button class="tab-button active" data-tab="prayers-list">
+            Nossas Orações 📖
+          </button>
+          <button class="tab-button" data-tab="roses-counter">
+            Campo de Rosas 🌹
+          </button>
+          <button class="tab-button" data-tab="intentions">Intenções 🕯️</button>
+        </div>
+
+        <div id="prayers-list" class="tab-content active">
+          <h4>Orações que devemos fazer:</h4>
+          <ul id="prayersListContainer" class="prayer-list">
+            <li>Santo Terço</li>
+            <li>Coroinha de Nossa Senhora</li>
+            <li>Lenho da Cruz</li>
+          </ul>
+
+          <div class="add-intention-container">
+            <input
+              type="text"
+              id="newPrayerInput"
+              placeholder="Adicionar nova oração para fazermos..."
+              maxlength="50"
+            />
+            <button id="addPrayerButton" class="count-button">Adicionar</button>
+          </div>
+        </div>
+
+        <div id="roses-counter" class="tab-content">
+          <h4>Rosas oferecidas à Maria</h4>
+
+          <p
+            class="secret-text"
+            style="
+              color: #4169e1;
+              font-family: sans-serif;
+              font-size: 0.9rem;
+              margin-bottom: 25px;
+            "
+          >
+            Intenção Mariana: Cada vez que oramos — juntos ou separados —
+            oferecemos a Nossa Senhora uma Rosa. Cada clique é um gesto de amor
+            que sobe ao céu como um perfume, testemunhando nossa devoção a Ela e
+            o carinho que nos une.
+          </p>
+
+          <div class="counter-container">
+            <div class="counter-box">
+              <span>João:</span>
+              <span id="joaoCount" class="count-number">0</span>
+              <div class="rose-controls">
+                <button class="count-button" data-person="joao">Rezei!</button>
+                <button class="decrease-button" data-person="joao">
+                  Menos Flor ⬇️
+                </button>
+              </div>
             </div>
-
-            <div id="prayers-list" class="tab-content active">
-                <h4>Orações que devemos fazer:</h4>
-                <ul id="prayersListContainer" class="prayer-list">
-                    <li>Santo Terço</li>
-                    <li>Coroinha de Nossa Senhora</li>
-                    <li>Lenho da Cruz</li>
-                </ul>
-                
-                <div class="add-intention-container">
-                    <input type="text" id="newPrayerInput" placeholder="Adicionar nova oração para fazermos..." maxlength="50">
-                    <button id="addPrayerButton" class="count-button">Adicionar</button>
-                </div>
+            <div class="counter-box">
+              <span>Vitória:</span>
+              <span id="vitoriaCount" class="count-number">0</span>
+              <div class="rose-controls">
+                <button class="count-button" data-person="vitoria">
+                  Rezei!
+                </button>
+                <button class="decrease-button" data-person="vitoria">
+                  Menos Flor ⬇️
+                </button>
+              </div>
             </div>
+          </div>
 
-            <div id="roses-counter" class="tab-content">
-                <h4>Rosas oferecidas à Maria</h4>
+          <div
+            id="rosesDisplay"
+            class="total-roses"
+            style="text-align: center; margin-top: 30px"
+          >
+            Total de Rosas: <span id="totalRoses">0</span>
+            <div id="roseIcons" style="margin-top: 10px"></div>
+          </div>
+        </div>
 
-                <p class="secret-text" style="color:#4169e1; font-family:sans-serif; font-size: 0.9rem; margin-bottom: 25px;">
-                    Intenção Mariana: Cada vez que oramos — juntos ou separados — oferecemos a Nossa Senhora uma Rosa. Cada clique é um gesto de amor que sobe ao céu como um perfume, testemunhando nossa devoção a Ela e o carinho que nos une.
-                </p>
+        <div id="intentions" class="tab-content">
+          <h4>Intenções de Oração:</h4>
+          <ul id="intentionsList" class="prayer-list">
+            <li>Pelo Santo Padre</li>
+            <li>Pelas nossas famílias e saúde.</li>
+          </ul>
 
-                <div class="counter-container">
-                    <div class="counter-box">
-                        <span>João:</span> <span id="joaoCount" class="count-number">0</span>
-                        <div class="rose-controls">
-                            <button class="count-button" data-person="joao">Rezei!</button>
-                            <button class="decrease-button" data-person="joao">Menos Flor ⬇️</button>
-                        </div>
-                    </div>
-                    <div class="counter-box">
-                        <span>Vitória:</span> <span id="vitoriaCount" class="count-number">0</span>
-                        <div class="rose-controls">
-                            <button class="count-button" data-person="vitoria">Rezei!</button>
-                            <button class="decrease-button" data-person="vitoria">Menos Flor ⬇️</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div id="rosesDisplay" class="total-roses" style="text-align:center; margin-top:30px;">
-                    Total de Rosas: <span id="totalRoses">0</span> 
-                    <div id="roseIcons" style="margin-top:10px;"></div>
-                </div>
-
-            </div>
-
-            <div id="intentions" class="tab-content">
-                <h4>Intenções de Oração:</h4>
-                <ul id="intentionsList" class="prayer-list">
-                    <li>Pelo Santo Padre</li>
-                    <li>Pelas nossas famílias e saúde.</li>
-                </ul>
-                
-                <div class="add-intention-container">
-                    <input type="text" id="newIntentionInput" placeholder="Adicionar nova intenção..." maxlength="50">
-                    <button id="addIntentionButton" class="count-button">Adicionar</button>
-                </div>
-            </div>
-        </div> 
-    </div></main>
-<dialog id="story"><canvas width="100" height="40"></canvas><h2></h2><p></p><div></div></dialog>
-<script src="script.js"></script><script src="art.js"></script><script src="game.js"></script><script src="terco.js"></script></body></html>
+          <div class="add-intention-container">
+            <input
+              type="text"
+              id="newIntentionInput"
+              placeholder="Adicionar nova intenção..."
+              maxlength="50"
+            />
+            <button id="addIntentionButton" class="count-button">
+              Adicionar
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <dialog id="story">
+      <canvas width="100" height="40"></canvas>
+      <h2></h2>
+      <p></p>
+      <div></div>
+    </dialog>
+    <script src="script.js"></script>
+    <script src="art.js"></script>
+    <script src="game.js"></script>
+    <script src="terco.js"></script>
+  </body>
+</html>
