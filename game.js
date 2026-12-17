@@ -228,13 +228,15 @@ function pauseGame() {
   route = [];
   story("Uma pausa", levels[state.n][1], {
     Continuar: () => {},
+    Minijogos: openClub,
     "Reiniciar fase": () => begin(state.n),
     Sair: () => page("home"),
   });
 }
 $("#pause").onclick = pauseGame;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && playing && !dialog.open) pauseGame();
+  if (document.hidden && playing && !dialog.open && !$("#club").open)
+    pauseGame();
 });
 const coord = (i) => [(i % 9) * 22 + 11, Math.floor(i / 9) * 22 + 11];
 function clouds(t) {
@@ -288,7 +290,7 @@ function move(d) {
 }
 all("#pad button").forEach((b) => (b.onclick = () => move(+b.dataset.dir)));
 addEventListener("keydown", (e) => {
-  if (!playing || dialog.open) return;
+  if (!playing || dialog.open || $("#club").open) return;
   if (e.key === "Escape") return pauseGame();
   let d = ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"].indexOf(e.key);
   if (d >= 0) {
@@ -340,7 +342,11 @@ function step(j) {
   if (now.includes(j) || old.some((p, k) => p === j && now[k] === pos)) {
     state.pos = grid.indexOf("S");
     route = [];
-    msg = "Choveu! Suas rosas estão a salvo.";
+    msg = [
+      "Banho grátis! As rosas sobreviveram.",
+      "Cadê o guarda-chuva, João?",
+      "Cabelo molhado, buquê intacto!",
+    ][turnJoke++ % 3];
     chime(392, 294);
   } else if (tile === "R" && !roses.includes(j)) {
     roses.push(j);
@@ -392,7 +398,14 @@ function step(j) {
               Surpresas: () => page("gifts"),
               Início: () => page("home"),
             }
-          : { "Próxima fase": () => intro(n + 1), Sair: () => page("home") },
+          : {
+              "Próxima fase": () => intro(n + 1),
+              Minijogos: () => {
+                page("home");
+                openClub();
+              },
+              Sair: () => page("home"),
+            },
       );
       return;
     }
@@ -406,6 +419,7 @@ dialog.oncancel = () => {
 setInterval(() => {
   if (playing && !dialog.open && route.length) step(route.shift());
 }, 210);
+let turnJoke = 0;
 function render(msg) {
   let { n, pos, turn, key, roses } = state;
   $("#level").textContent = n + 1 + "/5 • " + levels[n][0];
@@ -418,7 +432,10 @@ function render(msg) {
         ? "Ache a chave para abrir a ponte."
         : "Toque no caminho para colher as rosas.");
   let c = pen;
-  [...tiles()].forEach((t, i) => {
+  const grid = tiles();
+  const path = ["#f8d690", "#f2c89d", "#ffe0a4", "#dac4db", "#f0bfaa"][n];
+  const walkable = (j) => grid[j] && !"#~B".includes(grid[j]);
+  [...grid].forEach((t, i) => {
     let [x, y] = coord(i);
     rect(
       c,
@@ -437,16 +454,71 @@ function render(msg) {
         1,
         a % 2 ? "#fff2b857" : "#29586740",
       );
+    if (walkable(i)) {
+      oval(c, x, y, 8, 8, path);
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        if ((i % 9) + dx < 0 || (i % 9) + dx > 8 || !walkable(i + dx + 9 * dy))
+          continue;
+        rect(c, x - 7 + dx * 5, y - 7 + dy * 5, 14, 14, path);
+      }
+      for (let k = 0; k < 4; k++)
+        rect(
+          c,
+          x - 6 + ((i * 7 + k * 4) % 12),
+          y - 6 + ((i * 3 + k * 5) % 12),
+          2,
+          1,
+          k % 2 ? "#cd875953" : "#fffbe491",
+        );
+      if (i % 3 === 1) {
+        rect(c, x - 10, y - 9, 3, 1, "#fff7dc");
+        rect(c, x - 9, y - 10, 1, 3, "#fff7dc");
+        rect(c, x - 9, y - 9, 1, 1, "#f5964d");
+      }
+    }
     if (t === "#") {
-      oval(c, x, y + 5, 11, 7, "#293853");
-      oval(c, x, y, 11, 10, "#346063");
-      oval(c, x, y - 3, 10, 8, n === 3 ? "#855488" : "#458261");
-      oval(c, x - 2, y - 6, 7, 5, n === 3 ? "#c77ea9" : "#77ad69");
-      for (let a = 0; a < 4; a++)
-        rect(c, x - 7 + a * 4, y - 7 + ((i + a * 7) % 8), 2, 2, "#ffcf98");
+      let pink = (i + n) % 4 === 0 || n === 3;
+      oval(c, x, y + 7, 10, 4, "#33435166");
+      rect(c, x - 3, y + 3, 6, 7, "#643349");
+      rect(c, x - 2, y + 4, 2, 5, "#af6252");
+      for (let [a, b, r] of [
+        [0, -4, 7],
+        [-5, 0, 5],
+        [5, 0, 5],
+        [0, 2, 5],
+      ]) {
+        oval(c, x + a, y + b, r, r, pink ? "#763b68" : "#244d53");
+        oval(c, x + a, y + b - 1, r - 1, r - 1, pink ? "#dc6590" : "#33856a");
+        oval(
+          c,
+          x + a - 1,
+          y + b - 3,
+          r - 2,
+          r - 3,
+          pink ? "#ffa7ab" : "#75b854",
+        );
+      }
+      for (let k = 0; k < 4; k++)
+        rect(
+          c,
+          x - 7 + k * 4,
+          y - 7 + ((i + k * 7) % 10),
+          2,
+          2,
+          pink ? "#fff2bf" : "#c1e36f",
+        );
     }
     if (t === "~" || t === "B") {
-      rect(c, x - 11, y - 11, 22, 22, "#528ac2");
+      rect(c, x - 11, y - 11, 22, 22, "#3684ba");
+      for (let side of [-1, 1]) {
+        rect(c, x - 11, y + side * 9 - 2, 22, 4, "#46c2ca");
+        rect(c, x - 11, y + side * 10, 22, 1, "#e8f7c9");
+      }
       for (let a = 0; a < 4; a++)
         rect(
           c,
@@ -461,7 +533,10 @@ function render(msg) {
           rect(c, x - 10, y - 10 + a * 4, 20, 3, "#ffd090");
     }
     if (t === "R" && !roses.includes(i)) {
-      oval(c, x, y, 9, 9, "#ffe7a8");
+      oval(c, x, y, 10, 10, "#d58152");
+      oval(c, x, y - 1, 9, 9, "#fff6c5");
+      rect(c, x + 5, y - 9, 1, 5, "white");
+      rect(c, x + 3, y - 7, 5, 1, "white");
       sprite(c, flower, x - 4, y - 6);
     }
     if (t === "C") chapel(c, x + 1, y + 9, 0.5);

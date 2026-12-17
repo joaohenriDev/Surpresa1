@@ -31,7 +31,10 @@
         <h1>Jardim de <span>Maria</span></h1>
         <p>Uma aventura de amor e fé</p>
         <button class="play" id="start"><i></i><span>Jogar agora</span></button>
-        <button id="help">Como jogar</button>
+        <div id="extras">
+          <button id="arcade">Minijogos</button
+          ><button id="help">Como jogar</button>
+        </div>
       </section>
       <section hidden id="game">
         <div class="hud">
@@ -252,5 +255,31 @@
     <script src="art.js"></script>
     <script src="game.js"></script>
     <script src="terco.js"></script>
+    <dialog id="club" aria-label="Minijogos">
+      <div class="clubTop">
+        <button id="backClub">← Jardim</button><b>Minijogos</b
+        ><button id="hold" hidden aria-label="Pausar">Ⅱ</button>
+      </div>
+      <div id="choices">
+        <button>
+          <canvas width="180" height="56"></canvas><b>Voo a Dois</b
+          ><span></span>
+        </button>
+        <button>
+          <canvas width="180" height="56"></canvas><b>Chuva de Pão de Queijo</b
+          ><span></span>
+        </button>
+      </div>
+      <div id="round" hidden>
+        <canvas width="240" height="264" tabindex="0"></canvas>
+        <div id="notice">
+          <h3></h3>
+          <p></p>
+          <button></button>
+        </div>
+      </div>
+      <div id="stats" aria-live="polite"></div>
+    </dialog>
+    <script src="arcade.js"></script>
   </body>
 </html>

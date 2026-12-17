@@ -604,3 +604,191 @@ input {
     top: 116px;
   }
 }
+
+#extras {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1.4svh;
+}
+#extras #help {
+  position: static;
+  margin: 0;
+  padding: 6px 10px;
+}
+#arcade {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid #ffd6c8;
+  background: #472559;
+  color: #ffeec9;
+  padding: 5px 14px;
+  box-shadow: 0 3px #331942;
+}
+#club {
+  background: #282049;
+  color: white;
+  border: 3px solid #b888c5;
+  box-shadow: 0 5px #211536;
+  padding: 12px;
+  width: min(96vw, 470px, calc((100dvh - 156px) * 0.91 + 32px));
+  max-width: 100%;
+  max-height: 98dvh;
+}
+#club button {
+  margin: 0;
+}
+#club [hidden] {
+  display: none;
+}
+#club canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  outline: none;
+  border-radius: 9px;
+}
+.clubTop {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.clubTop b,
+#choices b,
+#stats {
+  font: normal 26px/1 Pixel;
+  color: #ffedc5;
+}
+.clubTop button {
+  padding: 6px 9px;
+  background: #573876;
+  font-size: 15px;
+  min-width: 42px;
+}
+#choices button {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  background: #48316a;
+  border: 2px solid #79518f;
+  padding: 9px;
+}
+#choices button + button {
+  margin-top: 10px;
+}
+#choices span,
+#stats {
+  color: #ffc5d8;
+  font-size: 15px;
+}
+#stats:not(:empty) {
+  font-size: 24px;
+  margin-top: 9px;
+}
+#round {
+  position: relative;
+  user-select: none;
+}
+#notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: #211537ad;
+  border-radius: 8px;
+  text-shadow: 0 2px 3px #211537;
+}
+#notice p {
+  margin: 4px 0 14px;
+  line-height: 1.28;
+}
+#notice button {
+  background: #ff90b3;
+  color: #351939;
+  border: 2px solid #381534;
+  box-shadow: 0 3px #381534;
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #extras {
+    position: absolute;
+    right: 3%;
+    top: 28%;
+    flex-direction: column;
+    gap: 0;
+    font-size: 14px;
+  }
+  #club {
+    width: min(96vw, 650px);
+    padding: 7px;
+  }
+  #round {
+    width: calc((100dvh - 88px) * 0.91);
+    margin: auto;
+  }
+  #choices {
+    display: flex;
+    gap: 10px;
+  }
+  #choices button + button {
+    margin: 0;
+  }
+  #stats:not(:empty) {
+    position: absolute;
+    bottom: 10%;
+    right: 1%;
+    width: 20%;
+    font-size: 20px;
+  }
+  #notice {
+    font-size: 14px;
+    padding: 6px;
+  }
+  #notice h3 {
+    font-size: 23px;
+    margin: 0;
+  }
+}
+@media (max-width: 365px) {
+  #notice {
+    font-size: 15px;
+  }
+  #notice h3 {
+    font-size: 25px;
+    margin: 0;
+  }
+  .clubTop b {
+    font-size: 21px;
+  }
+  #extras {
+    font-size: 15px;
+  }
+}
+
+.pop {
+  pointer-events: none;
+  position: absolute;
+  font: 22px Pixel;
+  color: #fff4b3;
+  text-shadow:
+    0 2px 2px #331441,
+    1px 0 2px #331441;
+  white-space: nowrap;
+}
+#club {
+  user-select: none;
+}
+#backClub {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .clubTop b {
+    font-size: 22px;
+  }
+}
