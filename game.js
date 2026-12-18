@@ -235,6 +235,7 @@ function save() {
 save();
 const tiles = () => levels[state.n][2].join("");
 function begin(n) {
+  motion = null;
   let pos = levels[n][2].join("").indexOf("S");
   state = { n, pos, turn: 0, key: false, roses: [] };
   save();
@@ -376,9 +377,12 @@ function step(j) {
     old = clouds(state.turn),
     now = clouds(++state.turn);
   let msg = "";
+  motion = { from: pos, to: j, at: performance.now(), celebrate: false };
+  if (Math.abs(j - pos) === 1) facesLeft = j < pos;
   state.pos = j;
   if (now.includes(j) || old.some((p, k) => p === j && now[k] === pos)) {
     state.pos = grid.indexOf("S");
+    motion = null;
     route = [];
     msg = [
       "Banho grátis! As rosas sobreviveram.",
@@ -388,6 +392,7 @@ function step(j) {
     chime(392, 294);
   } else if (tile === "R" && !roses.includes(j)) {
     roses.push(j);
+    motion.celebrate = true;
     burst(j);
     chime(523, 659, 784);
     msg =
@@ -399,6 +404,7 @@ function step(j) {
     chime(659, 880);
     msg = "Ponte aberta!";
   } else if (tile === "*") {
+    motion = null;
     state.pos =
       j === grid.indexOf("*") ? grid.lastIndexOf("*") : grid.indexOf("*");
     route = [];
@@ -636,8 +642,65 @@ function render(msg) {
     let [x, y] = coord(i);
     rect(c, x - 5, y + 8, 11, 2, "#bd3a61");
   });
-  let [x, y] = coord(pos);
-  y = Math.max(17, y);
-  oval(c, x, y + 7, 9, 3, "#24153370");
-  sprite(c, n % 2 ? boy : girl, x - 8, y - 17 - (turn % 2));
+  scenery.getContext("2d").drawImage(map, 0, 0);
+  paintHero(performance.now());
 }
+const scenery = document.createElement("canvas");
+scenery.width = map.width;
+scenery.height = map.height;
+let motion = null,
+  facesLeft = false;
+function paintHero(t) {
+  const { pos, n, turn } = state;
+  let [x, y] = coord(pos);
+  let stride = 0,
+    jump = 0;
+  if (motion && motion.to === pos && !quietMotion.matches) {
+    const elapsed = t - motion.at;
+    const progress = Math.min(1, elapsed / 175);
+    const [a, b] = coord(motion.from);
+    x = a + (x - a) * progress;
+    y = b + (y - b) * progress;
+    if (progress < 1) {
+      stride = turn % 2 ? 1 : -1;
+      jump = 2 * Math.sin(progress * Math.PI);
+    }
+    if (motion.celebrate)
+      jump += 6 * Math.sin(Math.PI * Math.min(1, elapsed / 350));
+    if (elapsed > 350) motion = null;
+  }
+  pen.drawImage(scenery, 0, 0);
+  const foot = Math.max(29 + jump, y + 10);
+  oval(pen, x, foot - 2, 9, 3, "#24153370");
+  actor(
+    pen,
+    n % 2 ? boy : girl,
+    x,
+    foot - jump,
+    1,
+    quietMotion.matches ? 1400 : t,
+    stride,
+    facesLeft,
+    jump > 3,
+  );
+}
+let lastPaint = 0;
+function animateGarden(t) {
+  requestAnimationFrame(animateGarden);
+  if (
+    quietMotion.matches ||
+    $("#club").open ||
+    t - lastPaint < (playing && motion ? 25 : 80)
+  )
+    return;
+  lastPaint = t;
+  if (dialog.open) {
+    const c = $("#story canvas").getContext("2d");
+    c.clearRect(0, 0, 100, 40);
+    actor(c, girl, 40, 40, 1, t);
+    actor(c, boy, 58, 40, 1, t);
+    sprite(c, love, 44, Math.round(Math.sin(t / 320)));
+  } else if (playing) paintHero(t);
+  else if (!$("#title").hidden) paintCouple(t);
+}
+requestAnimationFrame(animateGarden);

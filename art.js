@@ -174,6 +174,66 @@ function chapel(c, x, y, s) {
 sprite($("#home canvas").getContext("2d"), love, 0, 0);
 const bg = $("#sky"),
   ctx = bg.getContext("2d");
+const quietMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let paintCouple;
+// Pose the pixel rows separately so the feet stay grounded while breathing.
+function actor(
+  c,
+  model,
+  x,
+  y,
+  size,
+  clock,
+  step = 0,
+  flip = false,
+  cheer = false,
+) {
+  const isGirl = model === girl;
+  const tick = clock + (isGirl ? 0 : 740);
+  const blink = tick % 3460 < 130;
+  const breathing = !step && Math.sin(tick / 385) > 0.35;
+  const startEyes = isGirl ? 8 : 10;
+  const hairSway = isGirl && (step || Math.sin(tick / 455) > 0.5);
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  c.scale(flip ? -size : size, size);
+  model.forEach((row, i) => {
+    const leg = i >= model.length - 4;
+    if (blink && i >= startEyes && i < startEyes + 3) {
+      if (!isGirl && i === 10) row = ".kppppppppppppck";
+      if (!isGirl && i === 11) row = ".kppkkppppkkpppk";
+      if (!isGirl && i === 12) row = ".kpppppppppppssk";
+      if (isGirl && i === 8) row = "kLSGppppppppppGk";
+      if (isGirl && i === 9) row = "kLLGppkkpppkkpsk";
+      if (isGirl && i === 10) row = "kLGspppppppppppk";
+    }
+    for (let j = 0; j < row.length; j++) {
+      const color = colors[row[j]];
+      if (!color) continue;
+      const side = j < 8 ? -1 : 1;
+      let dx = 0,
+        dy = 0;
+      if (leg && step) {
+        dx = side * step;
+        if (step === side) dy = -2;
+      } else if (i < model.length - 6 && breathing) dy = -1;
+      if (hairSway && j < 3 && i >= 15 && i <= 18) dx = -1;
+      if (
+        i >= 17 &&
+        i < model.length - 5 &&
+        (j >= 12 || j < 5) &&
+        "psa".includes(row[j])
+      ) {
+        if (cheer) {
+          dx = side * 2;
+          dy = -4;
+        } else if (step) dy = side * step;
+      }
+      rect(c, j - 8 + dx, i - model.length + dy, 1, 1, color);
+    }
+  });
+  c.restore();
+}
 function landscape() {
   const c = ctx,
     W = (bg.width = Math.round(
@@ -307,9 +367,22 @@ function landscape() {
   }
   let size = Math.max(1, W > 180 ? Math.floor(H / 117) : 1);
   blob(X, Y + 1, size * 17, 2, "#32204499");
-  sprite(c, girl, X - 16 * size, Y - 27 * size, size);
-  sprite(c, boy, X, Y - 28 * size, size);
-  sprite(c, love, X - 6, Y - 28 * size - 15);
+  const still = document.createElement("canvas");
+  still.width = W;
+  still.height = H;
+  still.getContext("2d").drawImage(bg, 0, 0);
+  paintCouple = (t) => {
+    c.drawImage(still, 0, 0);
+    actor(c, girl, X - 8 * size, Y, size, t);
+    actor(c, boy, X + 8 * size, Y, size, t);
+    sprite(
+      c,
+      love,
+      X - 6,
+      Y - 28 * size - 15 + Math.round(2 * Math.sin(t / 380)),
+    );
+  };
+  paintCouple(1400);
 }
 landscape();
 addEventListener("resize", landscape);
