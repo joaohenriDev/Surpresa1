@@ -792,3 +792,180 @@ input {
     font-size: 22px;
   }
 }
+
+/* Play surfaces fill the usable screen even in browsers without fullscreen. */
+:root {
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
+  --right: env(safe-area-inset-right, 0px);
+}
+html:has(#club[open], #game:not([hidden])) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(#game:not([hidden])) header {
+  display: none;
+}
+#game:not([hidden]),
+#club[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  user-select: none;
+}
+#game:not([hidden]) {
+  background: linear-gradient(#231646e8, #382861bb, #261b4beb);
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: auto auto auto auto;
+  align-content: space-evenly;
+  justify-items: center;
+  gap: 0;
+  --side: min(
+    calc(100vw - var(--left) - var(--right)),
+    calc(100dvh - var(--top) - var(--bottom) - 202px)
+  );
+}
+#game .hud,
+#tip,
+#pad {
+  width: min(100%, max(var(--side), 320px));
+}
+#game .hud {
+  font-size: clamp(20px, 5.7vw, 32px);
+}
+#map {
+  width: var(--side);
+  height: var(--side);
+  grid-row: auto;
+  border: 3px solid #ffd6a4;
+  box-shadow: 0 4px 0 #211033;
+}
+#pad {
+  padding: 4px 10px 10px;
+  gap: 7px;
+}
+#pad button {
+  height: clamp(48px, 8dvh, 84px);
+  padding: 0;
+  font-size: 32px;
+}
+#tip {
+  margin: 0;
+  line-height: 1.2;
+  min-height: 48px;
+  display: grid;
+  align-items: center;
+}
+#club[open] {
+  display: flex;
+  flex-direction: column;
+  background: #24193f;
+}
+#club .clubTop {
+  margin: 0;
+  padding: 5px 9px;
+  min-height: 54px;
+}
+#club #round {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+#club #round canvas {
+  height: 100%;
+  width: 100%;
+  border-radius: 0;
+}
+#club #stats:not(:empty) {
+  position: static;
+  margin: 0;
+  padding: 5px;
+  width: auto;
+  font-size: 23px;
+}
+#notice p {
+  max-width: 390px;
+}
+#club #choices:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  margin: 0 auto;
+  width: min(96%, 540px);
+}
+#club #choices button {
+  margin: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+#choices canvas {
+  height: 100%;
+  object-fit: contain;
+}
+@media (orientation: landscape) and (min-aspect-ratio: 6/5) {
+  #game:not([hidden]) {
+    --side: min(
+      calc(100dvh - var(--top) - var(--bottom) - 8px),
+      calc(100vw - var(--left) - var(--right) - 252px)
+    );
+    grid-template-columns: var(--side) minmax(235px, 32vw);
+    grid-template-rows: repeat(3, auto);
+    column-gap: 8px;
+    justify-content: center;
+  }
+  #game #map {
+    grid-area: 1/1/4/2;
+  }
+  #game .hud {
+    font-size: clamp(18px, 2.55vw, 30px);
+  }
+  #game #pad button {
+    height: clamp(46px, 14dvh, 76px);
+  }
+  #club #choices:not([hidden]) {
+    flex-direction: row;
+    align-items: center;
+    width: min(95%, 1000px);
+  }
+  #club #choices button {
+    max-height: 95%;
+  }
+  #club #stats:not(:empty) {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: auto;
+    line-height: 44px;
+    pointer-events: none;
+  }
+  #club .clubTop b {
+    margin-left: auto;
+    font-size: 21px;
+  }
+}
+@media (orientation: landscape) and (max-width: 770px) {
+  #club:has(#round:not([hidden])) .clubTop b {
+    display: none;
+  }
+  #club #stats:not(:empty) {
+    font-size: 18px;
+  }
+}

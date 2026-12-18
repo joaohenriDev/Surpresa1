@@ -122,6 +122,7 @@ let mode,
   pressed = new Set();
 const best = (i) => Number(localStorage.getItem("mariano-best-" + i) || 0);
 function openClub() {
+  enterScreen();
   route = [];
   showMenu();
   club.showModal();
@@ -161,6 +162,7 @@ club.oncancel = (e) => {
   }
 };
 club.onclose = () => {
+  leaveScreen();
   cancelAnimationFrame(frame);
   phase = "menu";
   pressed.clear();
@@ -175,6 +177,7 @@ function notice(title, copy, label, fn) {
   all(".pop").forEach((el) => el.remove());
 }
 function prepare(i) {
+  enterScreen();
   mode = i;
   phase = "ready";
   $("#choices").hidden = true;
@@ -216,16 +219,21 @@ function initialize() {
   draw();
 }
 function resume() {
+  enterScreen();
   $("#notice").hidden = true;
   $("#hold").hidden = false;
-  phase = "running";
+  phase = !mode && time === 0 ? "takeoff" : "running";
   pressed.clear();
   field.focus({ preventScroll: true });
+  if (phase === "takeoff") {
+    $("#stats").textContent = "Toque para voar • Espaço no teclado";
+    return;
+  }
   lastTick = performance.now();
   frame = requestAnimationFrame(tick);
 }
 function freeze() {
-  if (phase !== "running") return;
+  if (phase !== "running" && phase !== "takeoff") return;
   phase = "paused";
   cancelAnimationFrame(frame);
   notice(
@@ -269,15 +277,24 @@ function finish() {
   );
 }
 function flap() {
+  if (phase === "takeoff") {
+    phase = "running";
+    lastTick = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
   velocity = -125;
   chime(440);
 }
 function steer(e) {
   let r = field.getBoundingClientRect();
-  target = Math.min(217, Math.max(23, (240 * (e.clientX - r.left)) / r.width));
+  let margin = (23 * 240) / field.width;
+  target = Math.min(
+    240 - margin,
+    Math.max(margin, (240 * (e.clientX - r.left)) / r.width),
+  );
 }
 field.onpointerdown = (e) => {
-  if (phase !== "running") return;
+  if (phase !== "running" && phase !== "takeoff") return;
   field.setPointerCapture(e.pointerId);
   if (mode) steer(e);
   else flap();
@@ -287,7 +304,7 @@ field.onpointermove = (e) => {
     steer(e);
 };
 club.addEventListener("keydown", (e) => {
-  if (phase !== "running") return;
+  if (phase !== "running" && phase !== "takeoff") return;
   if (e.key === "Escape") {
     e.preventDefault();
     freeze();
@@ -303,6 +320,8 @@ club.addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => pressed.delete(e.code));
 addEventListener("blur", freeze);
 function fly(dt) {
+  const sx = field.width / 240,
+    sy = field.height / 264;
   velocity += 342 * dt;
   altitude += velocity * dt;
   if (altitude < 13 || altitude > 253) return finish();
@@ -310,9 +329,12 @@ function fly(dt) {
     gate.x -= dt * Math.min(111, 68 + time * 0.64);
     let dx = Math.abs(gate.x - 58),
       dy = altitude - gate.y;
-    if (dx < 29 && (dy < 12 - gate.gap / 2 || dy > gate.gap / 2 - 10))
+    if (
+      dx * sx < 18 + 11 * Math.min(sx, 1.3) &&
+      (dy < 12 / sy - gate.gap / 2 || dy > gate.gap / 2 - 10 / sy)
+    )
       return finish();
-    if (dx < 19 && Math.abs(dy) < 16 && !gate.heart) {
+    if (dx * sx < 19 && Math.abs(dy) * sy < 16 && !gate.heart) {
       gate.heart = true;
       points += 2;
       chime(784, 988);
@@ -333,11 +355,15 @@ function fly(dt) {
     });
 }
 function catchFood(dt) {
+  const sx = field.width / 240;
   if (time >= 30) return finish();
   let direction =
     Number(pressed.has("ArrowRight")) - Number(pressed.has("ArrowLeft"));
   if (direction)
-    target = Math.max(23, Math.min(217, catchX + direction * dt * 220));
+    target = Math.max(
+      23 / sx,
+      Math.min(240 - 23 / sx, catchX + direction * dt * 220),
+    );
   catchX += Math.max(-350 * dt, Math.min(350 * dt, target - catchX));
   spawn -= dt;
   if (spawn <= 0) {
@@ -351,7 +377,7 @@ function catchFood(dt) {
   }
   items = items.filter((o) => {
     o.y += dt * o.speed;
-    if (o.y >= 217 && o.y <= 231 && Math.abs(o.x - catchX) < 28) {
+    if (o.y >= 217 && o.y <= 231 && Math.abs(o.x - catchX) * sx < 28) {
       if (o.sock) {
         popup("Eca, João!", catchX, 202);
         points = Math.max(0, points - 2);
@@ -374,9 +400,17 @@ function catchFood(dt) {
 }
 function draw() {
   let c = brush;
-  backdrop(c, 240, 264, time, !mode);
+  // Keep physics in a fixed coordinate system, independent of rotation.
+  let sx = field.width / 240,
+    sy = field.height / 264;
+  backdrop(c, field.width, field.height, time, !mode);
+  const towerWidth = Math.min(sx, 1.3);
   if (!mode) {
     for (let g of items) {
+      c.save();
+      c.translate(g.x * sx, 0);
+      c.scale(towerWidth, sy);
+      c.translate(-g.x, 0);
       for (let side of [-1, 1]) {
         let y = g.y + (side * g.gap) / 2;
         rect(c, g.x - 10, y, 20, side * 264, "#552a58");
@@ -387,13 +421,20 @@ function draw() {
         rect(c, g.x - 13, y, 26, side * 8, "#552a58");
         rect(c, g.x - 11, y + side * 2, 22, side * 4, "#ffb44d");
       }
-      if (!g.heart) sprite(c, love, g.x - 6, g.y - 6);
+      c.restore();
+      if (!g.heart) sprite(c, love, g.x * sx - 6, g.y * sy - 6);
     }
-    plane(c, 58, altitude, time);
+    plane(c, 58 * sx, altitude * sy, time);
   } else {
     for (let o of items)
-      sprite(c, o.sock ? sock : bun, o.x - (o.sock ? 7 : 10), o.y - 9, 2);
-    basket(c, catchX, 226, time);
+      sprite(
+        c,
+        o.sock ? sock : bun,
+        o.x * sx - (o.sock ? 7 : 10),
+        o.y * sy - 9,
+        2,
+      );
+    basket(c, catchX * sx, 226 * sy, time);
   }
   let info =
     points +
@@ -401,8 +442,17 @@ function draw() {
     (mode
       ? Math.ceil(Math.max(0, 30 - time)) + " s • Série " + streak
       : "Recorde " + Math.max(points, best(mode)));
+  if (phase === "takeoff") info = "Toque para voar • Espaço no teclado";
   if ($("#stats").textContent !== info) $("#stats").textContent = info;
 }
+new ResizeObserver(([entry]) => {
+  let { width, height } = entry.contentRect;
+  if (!width || !height || phase === "menu") return;
+  let unit = Math.min(width / 240, height / 264);
+  field.width = Math.round(width / unit);
+  field.height = Math.round(height / unit);
+  draw();
+}).observe(field);
 function tick(now) {
   if (phase !== "running") return;
   let dt = Math.max(0, Math.min(0.04, (now - lastTick) / 1000));

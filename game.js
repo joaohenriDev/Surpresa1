@@ -62,11 +62,48 @@ function story(title, text, choices) {
 }
 let route = [],
   playing = false;
+// Keep the document as the fullscreen root so modal dialogs stay usable.
+let ownScreen = false,
+  requesting = false;
+async function enterScreen() {
+  if (
+    requesting ||
+    document.fullscreenElement ||
+    document.webkitFullscreenElement
+  )
+    return;
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!request) return;
+  try {
+    requesting = true;
+    await request.call(root, { navigationUI: "hide" });
+    ownScreen = true;
+    if (!playing && !$("#club").open && !dialog.open) leaveScreen();
+  } catch {
+    /* The full viewport layout also works without native fullscreen. */
+  } finally {
+    requesting = false;
+  }
+}
+async function leaveScreen() {
+  if (!ownScreen || playing || $("#club").open) return;
+  ownScreen = false;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    try {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(
+        document,
+      );
+    } catch {}
+  }
+}
 function page(id) {
   stopCamera();
   boxContent.style.display = "none";
   boxContent.replaceChildren();
   playing = id === "game";
+  if (playing) enterScreen();
+  else leaveScreen();
   route = [];
   all("main > *").forEach(
     (el) => (el.hidden = el.id !== (id === "home" ? "title" : id)),
@@ -211,6 +248,7 @@ function intro(n) {
   });
 }
 $("#start").onclick = () => {
+  enterScreen();
   if (!state || state.done) intro(0);
   else if (state.pending) intro(state.n);
   else {
@@ -227,7 +265,7 @@ $("#help").onclick = () =>
 function pauseGame() {
   route = [];
   story("Uma pausa", levels[state.n][1], {
-    Continuar: () => {},
+    Continuar: enterScreen,
     Minijogos: openClub,
     "Reiniciar fase": () => begin(state.n),
     Sair: () => page("home"),
@@ -414,7 +452,7 @@ function step(j) {
   render(msg);
 }
 dialog.oncancel = () => {
-  if (!playing && !$("#game").hidden) page("home");
+  if (!playing) page("home");
 };
 setInterval(() => {
   if (playing && !dialog.open && route.length) step(route.shift());
